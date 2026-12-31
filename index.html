@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Bola 941</title>
+<style>body{margin:0;background:#0a7a2f;text-align:center;color:#fff;font-family:sans-serif}canvas{background:#12a150;display:block;margin:auto;touch-action:none}button{font-size:22px;padding:12px 30px;border-radius:12px;border:0;background:#ffd400}</style></head>
+<body><h2>⚽ PENALTI 941</h2><p id="info">Geser buat arahkan, lepas buat tendang!</p>
+<canvas id="c" width="360" height="420"></canvas>
+<p>Skor: <b id="skor">0</b> | Tendangan: <b id="tendang">0</b></p>
+<script>
+let c=document.getElementById('c'),x=c.getContext('2d');
+let bola={x:180,y:370},kiper={x:180,arah:2},target=null,terbang=false,skor=0,tendang=0;
+function gambar(){
+ x.clearRect(0,0,360,420);
+ x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(60,30,240,110);
+ x.beginPath();x.moveTo(60,140);x.lineTo(300,140);x.stroke();
+ x.font='50px serif';x.fillText('🧤',kiper.x-25,105);
+ x.font='34px serif';x.fillText('⚽',bola.x-17,bola.y+12);
+ if(target){x.fillStyle='yellow';x.beginPath();x.arc(target.x,target.y,8,0,7);x.fill();}
+}
+function gerak(){
+ if(!terbang){kiper.x+=kiper.arah;if(kiper.x>260||kiper.x<100)kiper.arah*=-1;}
+ if(terbang){
+  bola.x+=(target.x-bola.x)*.18;bola.y+=(target.y-bola.y)*.18;
+  if(Math.abs(bola.y-target.y)<8){
+   terbang=false;tendang++;
+   let gol=target.x>65&&target.x<295&&target.y>35&&target.y<135&&Math.abs(target.x-kiper.x)>45;
+   if(gol){skor++;info.textContent='GOOOL! 🎉';}else info.textContent='Gagal! Ditangkap / meleset 😅';
+   document.getElementById('skor').textContent=skor;
+   document.getElementById('tendang').textContent=tendang;
+   setTimeout(()=>{bola={x:180,y:370};target=null;},900);
+  }
+ }
+ gambar();requestAnimationFrame(gerak);
+}
+c.addEventListener('pointermove',e=>{let r=c.getBoundingClientRect();target={x:e.clientX-r.left,y:e.clientY-r.top};});
+c.addEventListener('pointerup',()=>{if(target&&!terbang)terbang=true;});
+gerak();
+</script></body></html>
